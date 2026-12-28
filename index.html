@@ -1,28 +1,354 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wisconsin Sheepshead Club</title><style>
-*{box-sizing:border-box}body{margin:0;background:#102e25;color:#f5ecd8;font:16px system-ui}main{max-width:700px;margin:auto;padding:12px}h1{font: bold 26px Georgia;color:#f0d398;margin:8px 0}button,select{font:inherit;padding:10px;border-radius:8px;border:1px solid #b9a77d;background:#e9d4a6;color:#172b22;cursor:pointer}button:disabled{opacity:.4}#table{position:relative;height:300px;border:2px solid #a28b57;border-radius:38%;background:radial-gradient(ellipse,#36745a,#194b39);margin:12px 0}.seat{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:13px}.played{position:absolute;transform:translate(-50%,-50%)}.card{width:clamp(42px,13vw,76px);height:88px;background:#fffdf5;color:#17221b;font:bold 24px Georgia;padding:5px;box-shadow:0 3px 6px #0005}.red{color:#b52335}.card small{display:block;font:10px system-ui;color:#766540}.played .card{width:44px;height:62px;font-size:19px}.hand{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}.active{color:#ffe19d;font-weight:bold}.selected{outline:3px solid orange;transform:translateY(-5px)}#status{text-align:center;padding:12px;background:#0b271e;border-radius:8px}#actions{text-align:center;margin:12px 0}#actions button{margin:3px}details{margin-top:12px}#log{max-height:150px;overflow:auto;font-size:13px}label{font-size:13px}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}p{line-height:1.5}
-</style><main><header><div><h1>Wisconsin Sheepshead Club</h1><small>Five-handed • Play against four bots</small></div><button onclick="deal()">New hand</button></header><p><label>Partner <select id="rule"><option value="ace">Called ace</option><option value="jack">Jack of diamonds</option></select></label> <label>AI <select id="level"><option value="80">Expert</option><option value="16">Club</option><option value="1">Casual</option></select></label> <label><input type="checkbox" id="daily"> Daily deal</label></p><div id="meta"></div><div id="table"></div><div id="status"></div><div id="actions"></div><div id="hand" class="hand"></div><p id="hint"></p><div id="scores"></div><details><summary>Hand history</summary><div id="log"></div></details><details><summary>Rules and scoring</summary><p>Queens, then jacks, in clubs, spades, hearts, diamonds order, followed by remaining diamonds A 10 K 9 8 7. Fail suits rank A 10 K 9 8 7. Follow suit. Picker needs 61 points; defenders need 60. Schneider at 31 points for picker or 30 for defenders. Picker losses double. Leaster: lowest points with a trick wins; blind goes to last trick; ties wash. Called ace requires a fail card of that suit in picker hand; partner must play ace when suit is led and cannot discard it early unless forced. Solo permitted. Rules are fixed during each hand.</p></details></main><script>
-const N=['You','Frank','Otto','Marie','Walter'],S=['C','S','H','D'],sym={C:'♣',S:'♠',H:'♥',D:'♦'},T=['QC','QS','QH','QD','JC','JS','JH','JD','AD','TD','KD','9D','8D','7D'],D=S.flatMap(s=>[...'ATKQJ987'].map(r=>r+s)),P={A:11,T:10,K:4,Q:3,J:2,9:0,8:0,7:0},suit=c=>T.includes(c)?'X':c[1],power=c=>T.includes(c)?100-T.indexOf(c):20-'ATK987'.indexOf(c[0]),pts=c=>P[c[0]],sum=a=>a.reduce((v,c)=>v+pts(c),0),sort=h=>h.sort((a,b)=>suit(b).localeCompare(suit(a))||power(b)-power(a)),el=id=>document.getElementById(id);let g,timer,round=0,score;try{score=JSON.parse(localStorage.shscore)||[0,0,0,0,0]}catch{score=[0,0,0,0,0]}
-function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function deal(){clearTimeout(timer);round++;let daily=el('daily').checked,seed=Number(new Date().toISOString().slice(0,10).replaceAll('-',''))>>>0,r=daily?()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}:Math.random,d=shuffle(D,r),dealer=daily?0:(round-1)%5;g={h:N.map((_,i)=>sort(d.slice(i*6,i*6+6))),blind:d.slice(30),bury:[],dealer,turn:(dealer+1)%5,phase:'bid',pass:0,picker:-1,partner:-1,called:null,rule:el('rule').value,shown:false,trick:[],history:[],voids:N.map(()=>[]),taken:N.map(()=>0),count:N.map(()=>0),selected:[],log:[],leaster:false};el('hint').textContent='';go()}
-function strength(h){return h.reduce((v,c)=>v+(suit(c)==='X'?(power(c)>96?3.5:power(c)>92?2.2:1):c[0]==='A'?1.3:0),0)}
-function options(h,b=[]){return S.slice(0,3).filter(s=>h.some(c=>suit(c)===s)&&!h.includes('A'+s)&&!b.includes('A'+s)).map(s=>'A'+s)}
-function pick(){g.picker=g.turn;g.h[g.turn]=sort(g.h[g.turn].concat(g.blind));g.phase='bury';g.log.unshift(N[g.turn]+' picks');go()}
-function pass(){g.log.unshift(N[g.turn]+' passes');if(++g.pass===5){g.leaster=true;g.phase='play';g.turn=(g.dealer+1)%5}else g.turn=(g.turn+1)%5;go()}
-function bury(){if(g.selected.length!==2)return;g.bury=g.selected.slice();g.h[g.picker]=g.h[g.picker].filter(c=>!g.bury.includes(c));g.selected=[];if(g.rule==='jack')call('JD');else{g.phase='call';go()}}
-function call(c){g.called=c;g.partner=c?g.h.findIndex((h,i)=>i!==g.picker&&h.includes(c)):-1;if(g.partner<0&&g.rule==='jack')g.called=null;g.phase='play';g.turn=(g.dealer+1)%5;go()}
-function legal(h,t,p,called,rule){let a=h;if(t.length){let f=h.filter(c=>suit(c)===suit(t[0].c));if(f.length)a=f}if(rule==='ace'&&called&&h.includes(called)&&p!==g.picker){if(t.length&&suit(t[0].c)===suit(called))return [called];if(!t.length){let f=a.filter(c=>suit(c)!==suit(called)||c===called);if(f.length)return f}else if(a.includes(called)&&a.length>1)return a.filter(c=>c!==called)}return a}
-function win(t){return t.reduce((w,x)=>suit(x.c)==='X'&&suit(w.c)!=='X'||suit(x.c)===suit(w.c)&&power(x.c)>power(w.c)?x:w)}
-function team(p,partner){return p===g.picker||p===partner}
-function sample(p){let seen=new Set([...g.h[p],...g.history.flatMap(t=>t.map(x=>x.c)),...g.trick.map(x=>x.c),...(p===g.picker?g.bury:[])]),u=D.filter(c=>!seen.has(c)),slots=[];for(let i=0;i<5;i++)if(i!==p)for(let j=0;j<g.h[i].length;j++)slots.push(i);if(p!==g.picker)slots.push(-1,-1);for(let k=0;k<18;k++){let h=N.map(()=>[]);h[p]=g.h[p].slice();let rem=shuffle(u),ss=shuffle(slots);ss.sort((a,b)=>(b<0?-1:g.voids[b].length)-(a<0?-1:g.voids[a].length));let ok=true;for(let i of ss){let j=rem.findIndex(c=>i<0?c!==g.called:!g.voids[i].includes(suit(c))&&(c!==g.called||i!==g.picker));if(j<0){ok=false;break}let c=rem.splice(j,1)[0];if(i>=0)h[i].push(c)}if(ok)return h}return null}
-function policy(h,t,p,partner){let a=legal(h,t,p,g.called,g.rule),best=-Infinity,out=a[0];for(let c of a){let w=win(t.concat({p,c})),same=team(p,partner)===team(w.p,partner),cost=suit(c)==='X'?(power(c)-85)*.65:0,v;if(g.leaster)v=(w.p===p?-1:1)*(pts(c)+sum(t.map(x=>x.c))*.5)-cost*.3;else v=(same?1:-1)*(pts(c)+sum(t.map(x=>x.c))*.7)-cost+(w.p===p?2:0);if(!t.length&&!g.leaster)v+=(c[0]==='A'&&suit(c)!=='X'?5:0)+(p===g.picker&&suit(c)==='X'?5:0);if(v>best){best=v;out=c}}return out}
-function choose(p){let a=legal(g.h[p],g.trick,p,g.called,g.rule);if(a.length===1)return a[0];let values=a.map(()=>0),n=0;for(let k=0;k<Number(el('level').value);k++){let h=sample(p);if(!h)continue;n++;let partner=g.shown?g.partner:g.called?h.findIndex((x,i)=>i!==g.picker&&x.includes(g.called)):-1;for(let j=0;j<a.length;j++){let hh=h.map(x=>x.slice()),t=g.trick.slice(),c=a[j],taken=g.taken.slice(),count=g.count.slice(),q=p;hh[q]=hh[q].filter(x=>x!==c);t.push({p:q,c});while(true){if(t.length===5){let w=win(t).p;taken[w]+=sum(t.map(x=>x.c));count[w]++;t=[];q=w;if(!hh.some(x=>x.length))break}else q=(q+1)%5;if(!hh[q].length)break;let x=policy(hh[q],t,q,partner);hh[q]=hh[q].filter(y=>y!==x);t.push({p:q,c:x})}let v;if(g.leaster){let eligible=taken.filter((_,i)=>count[i]);v=count[p]? -taken[p]+(taken[p]===Math.min(...eligible)?50:0):-100}else{let pp=taken[g.picker]+(partner>=0?taken[partner]:0)+(p===g.picker?sum(g.bury):g.shown?0:8);v=(team(p,partner)?1:-1)*(pp+(pp>=61?35:-35))}values[j]+=v}}if(!n)return policy(g.h[p],g.trick,p,g.shown?g.partner:g.h[p].includes(g.called)?p:-1);return a[values.indexOf(Math.max(...values))]}
-function play(c){let p=g.turn;if(g.phase!=='play'||!legal(g.h[p],g.trick,p,g.called,g.rule).includes(c))return;let lead=g.trick[0]?.c;if(lead&&suit(lead)!==suit(c)&&!g.voids[p].includes(suit(lead)))g.voids[p].push(suit(lead));g.h[p]=g.h[p].filter(x=>x!==c);g.trick.push({p,c});if(c===g.called)g.shown=true;if(g.trick.length===5){g.phase='collect';render();timer=setTimeout(collect,850)}else{g.turn=(p+1)%5;go()}}
-function collect(){let w=win(g.trick).p,v=sum(g.trick.map(x=>x.c));g.taken[w]+=v;g.count[w]++;g.history.push(g.trick.slice());g.log.unshift(N[w]+' takes '+v+' points');g.trick=[];g.turn=w;if(g.history.length===6){finish(w);return}g.phase='play';go()}
-function finish(w){let d=N.map(()=>0);if(g.leaster){g.taken[w]+=sum(g.blind);let low=Math.min(...g.taken.filter((_,i)=>g.count[i])),a=N.map((_,i)=>i).filter(i=>g.count[i]&&g.taken[i]===low);if(a.length===1){d.fill(-1);d[a[0]]=4}g.result=a.length===1?N[a[0]]+' wins leaster: '+low+' points':'Leaster tie'}else{g.taken[g.picker]+=sum(g.bury);let pp=g.taken[g.picker]+(g.partner>=0?g.taken[g.partner]:0),ct=g.count[g.picker]+(g.partner>=0?g.count[g.partner]:0),m=pp>=61?(ct===6?3:pp>=91?2:1):-2*(ct===0?3:pp<=30?2:1);d.fill(-m);d[g.picker]=m*(g.partner>=0?2:4);if(g.partner>=0)d[g.partner]=m;g.result=(pp>=61?'Picker wins':'Defenders win')+' · '+pp+'–'+(120-pp)}score=score.map((s,i)=>s+d[i]);try{localStorage.shscore=JSON.stringify(score)}catch{}g.phase='end';g.shown=true;render()}
-function go(){render();if(g.phase==='end'||g.phase==='collect'||g.turn===0)return;timer=setTimeout(()=>{if(g.phase==='bid'){strength(g.h[g.turn])>=8.5?pick():pass()}else if(g.phase==='bury'){let h=g.h[g.picker],best=-Infinity;for(let i=0;i<h.length;i++)for(let j=i+1;j<h.length;j++){let b=[h[i],h[j]],r=h.filter(c=>!b.includes(c)),v=strength(r)*5+sum(b)*.8+options(r,b).length*2+S.slice(0,3).filter(s=>!r.some(c=>suit(c)===s)).length*3;if(v>best){best=v;g.selected=b}}bury()}else if(g.phase==='call')call(options(g.h[g.picker],g.bury)[0]||null);else play(choose(g.turn))},400)}
-function card(c,attr='',sel=false){return '<button class="card '+('HD'.includes(c[1])?'red ':'')+(sel?'selected':'')+'" '+attr+'>'+c[0].replace('T','10')+sym[c[1]]+'<small>'+(suit(c)==='X'?'TRUMP':pts(c)+' pts')+'</small></button>'}
-function render(){let pos=[[50,88],[12,55],[28,12],[72,12],[88,55]],cp=[[50,67],[31,54],[39,32],[61,32],[69,54]];el('meta').textContent='Hand '+round+' · Trick '+Math.min(6,g.history.length+1)+' / 6 · '+(g.leaster?'Leaster':g.called?'Called '+g.called[0]+sym[g.called[1]]:g.picker>=0?'Picker: '+N[g.picker]:'Bidding');el('table').innerHTML=N.map((n,i)=>'<div class="seat '+(g.turn===i?'active':'')+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%">'+n+'<br><small>'+(i===g.picker?'Picker':i===g.partner&&(g.shown||i===0)?'Partner':i===g.dealer?'Dealer':'')+' '+(i? '▰'.repeat(g.h[i].length):'')+'</small></div>').join('')+g.trick.map(x=>'<div class="played" style="left:'+cp[x.p][0]+'%;top:'+cp[x.p][1]+'%">'+card(x.c,'disabled')+'</div>').join('');let human=g.turn===0,ph=g.phase;el('status').textContent=ph==='end'?g.result:ph==='collect'?N[win(g.trick).p]+' wins trick':human?({bid:'Pick or pass?',bury:'Choose two cards to bury',call:'Call an ace or play alone',play:'Your turn — choose a card'})[ph]:N[g.turn]+' is thinking…';let a=human&&ph==='play'?legal(g.h[0],g.trick,0,g.called,g.rule):[];el('hand').innerHTML=g.h[0].map(c=>card(c,human&&(ph==='bury'||a.includes(c))?'onclick="tap(\''+c+'\')"':'disabled',g.selected.includes(c))).join('');el('actions').innerHTML=ph==='end'?'<button onclick="deal()">Next hand</button>':!human?'':ph==='bid'?'<button onclick="pick()">Pick</button><button onclick="pass()">Pass</button>':ph==='bury'?'<button onclick="bury()" '+(g.selected.length===2?'':'disabled')+'>Bury '+g.selected.length+'/2</button>':ph==='call'?options(g.h[0],g.bury).map(c=>'<button onclick="call(\''+c+'\')">Call '+sym[c[1]]+'A</button>').join('')+'<button onclick="call(null)">Solo</button>':ph==='play'?'<button onclick="hint()">Hint</button>':'';el('scores').textContent=N.map((n,i)=>n+': '+score[i]).join('  ·  ');el('log').textContent=g.log.join(' | ')}
-function tap(c){el('hint').textContent='';if(g.phase==='bury'){if(g.selected.includes(c))g.selected=g.selected.filter(x=>x!==c);else if(g.selected.length<2)g.selected.push(c);render()}else play(c)}
-function hint(){let c=choose(0);el('hint').textContent='Simulation recommends '+c[0].replace('T','10')+sym[c[1]]+'. Based on possible unseen cards and team outcomes.'}
-deal();
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wisconsin Sheepshead • Northwoods Club</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0b211f;
+      color: #fff8e4;
+      font:
+        17px/1.4 system-ui,
+        sans-serif;
+      color-scheme: dark;
+    }
+    main {
+      max-width: 850px;
+      margin: auto;
+      padding: 10px clamp(6px, 2vw, 20px) 24px;
+    }
+    header,
+    nav,
+    .line,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+    header {
+      margin: 4px 4px 14px;
+    }
+    h1,
+    h2 {
+      font:
+        normal clamp(26px, 5vw, 39px)/1.12 Georgia,
+        serif;
+      margin: 2px 0;
+    }
+    h2 {
+      font-size: 25px;
+      color: #ffdc96;
+      margin: 10px 0;
+    }
+    small,
+    .label {
+      font-size: 14px;
+      color: #c1dbd2;
+    }
+    .label {
+      letter-spacing: 0.16em;
+      font-size: 11px;
+      font-weight: bold;
+      color: #efcc85;
+      text-transform: uppercase;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: #20403b;
+      color: inherit;
+      border: 1px solid #56726b;
+      border-radius: 12px;
+      min-height: 46px;
+      padding: 8px 13px;
+      font: 600 16px system-ui;
+      touch-action: manipulation;
+    }
+    button:disabled {
+      cursor: default;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 4px solid #78e8ff;
+    }
+    button:not(:disabled):active {
+      transform: translateY(2px);
+    }
+    .gold,
+    .active {
+      background: #ffda8d;
+      color: #192921;
+      border-color: #ffd891;
+    }
+    .gold:disabled {
+      opacity: 0.5;
+    }
+    #felt {
+      background: radial-gradient(ellipse at 50% 40%, #236650, #124438 80%);
+      border-radius: 26px;
+      box-shadow:
+        inset 0 0 0 4px #123c34,
+        inset 0 0 0 5px #ae986459,
+        0 6px 18px #0003;
+      padding: 13px 9px;
+      text-align: center;
+      border: 1px solid #827853;
+    }
+    .seat {
+      flex: 1;
+      font-size: clamp(14px, 3.9vw, 18px);
+      padding: 6px 0;
+      border-radius: 12px;
+      background: #06251f66;
+    }
+    .seat small {
+      display: block;
+      font-size: 13px;
+    }
+    .current {
+      box-shadow: inset 0 0 0 2px #ffcf71;
+    }
+    #center {
+      min-height: clamp(130px, 21svh, 220px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 6px 0;
+    }
+    #center > div {
+      width: 19%;
+      max-width: 98px;
+    }
+    #center small {
+      color: white;
+    }
+    #center .card {
+      width: 100%;
+      font-size: clamp(24px, 7vw, 40px);
+      height: clamp(80px, 13svh, 132px);
+    }
+    .card {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      max-width: 106px;
+      height: clamp(108px, 18svh, 156px);
+      padding: 0;
+      border: 0;
+      border-radius: 9px;
+      background: linear-gradient(150deg, #fff, #fff9ec);
+      color: #152333;
+      font: bold clamp(27px, 7.9vw, 44px)/1 Georgia;
+      box-shadow: 0 4px 7px #06141055;
+      position: relative;
+    }
+    .red {
+      color: #bb213a;
+    }
+    .card i {
+      font: normal 1.22em/1.05 Georgia;
+    }
+    .card em {
+      font: 700 13px system-ui;
+      margin-top: 5px;
+    }
+    .trump {
+      border-bottom: 6px solid #e6af51;
+    }
+    .chosen,
+    .win {
+      outline: 3px solid #ffc75e;
+      transform: translateY(-5px);
+      background: #ffeaad;
+    }
+    .win {
+      transform: none;
+      outline-offset: -3px;
+    }
+    .blocked {
+      opacity: 0.52;
+    }
+    #hand {
+      justify-content: center;
+      gap: 4px;
+      margin: 12px 0;
+    }
+    #hand.eight {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 85px));
+      gap: 8px;
+    }
+    .eight .card {
+      height: 96px;
+      font-size: 26px;
+    }
+    #prompt {
+      text-align: center;
+      font-weight: 600;
+      margin: 12px 0 8px;
+    }
+    #actions {
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    #actions button {
+      min-width: 96px;
+    }
+    nav {
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    nav button {
+      padding: 6px;
+      flex: 1;
+      font-size: 15px;
+    }
+    dialog {
+      width: min(93%, 530px);
+      background: #122f2b;
+      color: inherit;
+      border: 1px solid #738982;
+      border-radius: 20px;
+      max-height: 88svh;
+      padding: 0 17px 18px;
+    }
+    dialog::backdrop {
+      background: #00100ecc;
+    }
+    dialog .line {
+      position: sticky;
+      top: 0;
+      background: #122f2b;
+      padding: 10px 0;
+      z-index: 1;
+    }
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+      gap: 5px;
+    }
+    input {
+      width: 24px;
+      height: 24px;
+      accent-color: #efc16b;
+    }
+    summary {
+      cursor: pointer;
+      padding: 11px 0;
+      color: #ffdc96;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #ffffff30;
+    }
+    p {
+      margin: 10px 0;
+    }
+    #hint {
+      background: #183b35;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    #hint:empty {
+      display: none;
+    }
+    @media (max-width: 370px) {
+      button {
+        padding: 6px 8px;
+      }
+      .seat small {
+        font-size: 12px;
+      }
+      #center {
+        min-height: 109px;
+      }
+      .card em {
+        font-size: 11px;
+      }
+      #felt {
+        padding: 10px 6px;
+      }
+      nav button {
+        font-size: 14px;
+      }
+    }
+
+    main:has(.eight) #center {
+      display: none;
+    }
+    main:has(.eight) #seats {
+      margin-bottom: 8px;
+    }
+    #settings {
+      white-space: nowrap;
+    }
+    @media (max-height: 650px) {
+      header {
+        margin-bottom: 6px;
+      }
+      header .label {
+        display: none;
+      }
+      main:has(.eight) #seats {
+        display: none;
+      }
+      #center {
+        min-height: 102px;
+      }
+      #hand {
+        margin: 6px 0;
+      }
+      .card {
+        height: 94px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <div class="label">♣ Wisconsin &nbsp; / &nbsp; Northwoods</div>
+        <h1>Sheepshead</h1>
+      </div>
+      <button id="settings">Table rules</button>
+    </header>
+    <section id="felt">
+      <div id="seats" class="row"></div>
+      <div id="center"></div>
+      <div id="status"></div>
+      <small id="meta"></small>
+    </section>
+    <div class="line" style="margin: 12px 3px 0">
+      <strong id="you"></strong><small id="info"></small>
+    </div>
+    <div id="hand" class="row"></div>
+    <div id="prompt" role="status"></div>
+    <div class="row" id="actions"></div>
+    <div id="hint"></div>
+    <nav>
+      <button id="coach">Coach</button><button id="history">Tricks</button
+      ><button id="stats">Stats</button><button id="daily">Daily</button>
+    </nav>
+    <small id="notice"></small>
+  </main>
+  <dialog id="panel">
+    <div class="line">
+      <h2 id="heading"></h2>
+      <button id="close">Done</button>
+    </div>
+    <div id="body"></div>
+  </dialog>
+  <script src="engine.js"></script>
+  <script src="table.js"></script>
+</html>
