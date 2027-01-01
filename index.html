@@ -314,19 +314,20 @@
         height: 94px;
       }
     }
-  </style>
+  #partnership{font-size:19px;font-weight:800;color:#ffe1a0;text-align:center;padding:5px 0}.seat.partner{background:#ffe1a0;color:#102e25}.seat.partner small{color:#102e25}.seat.picker{outline:2px solid #ffcf71}#undo{background:#ffda8d;color:#192921}#undo:disabled{opacity:.4} @media(max-width:600px){main{padding:4px 3px 12px}header{margin:2px 2px 5px}header .label{display:none}#felt{padding:8px 3px;border-radius:16px}#center{min-height:clamp(105px,18svh,170px)}#hand{gap:2px;margin:7px 0}#hand .card{font-size:clamp(28px,8.5vw,48px);height:clamp(100px,17svh,155px)}#hand.eight .card{height:95px}#prompt{margin:5px 0}nav{margin-top:7px}.seat small{font-size:14px;font-weight:700}#actions button{min-height:48px;font-size:18px}}
+</style>
   <main>
     <header>
       <div>
         <div class="label">♣ Wisconsin &nbsp; / &nbsp; Northwoods</div>
         <h1>Sheepshead</h1>
       </div>
-      <button id="settings">Table rules</button>
+      <div><button id="undo" disabled>Undo</button> <button id="settings">Rules</button></div>
     </header>
     <section id="felt">
       <div id="seats" class="row"></div>
       <div id="center"></div>
-      <div id="status"></div>
+      <div id="status"></div><div id="partnership" aria-live="polite"></div>
       <small id="meta"></small>
     </section>
     <div class="line" style="margin: 12px 3px 0">
