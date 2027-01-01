@@ -541,6 +541,12 @@ const game = (() => {
   function tactical(v,a,b) {
     if(v.picker<0)return;
     const p=v.turn,t=v.table,h=v.hand;
+    if(h.length===2 && v.call && !v.rules.jack && v.shown<0 &&
+       !v.history.flat().concat(t).some(x=>x.c!=="??" && suit(x.c)===suit(v.call)) &&
+       h.filter(weight).length===1){
+      const smear=a.find(c=>!weight(c)&&points(c)>=10);
+      if(smear)return {c:smear,reason:'Schmear now and preserve the last trump for the unplayed called suit.'};
+    }
     if(p===v.picker && !t.length && a.includes('QC'))return {c:'QC',reason:'Lead the queen of clubs to establish trump control and locate the other queens.'};
     if(p===v.picker && t.length && lead(t)==='X' && a.includes('QC'))return {c:'QC',reason:'Take control with the queen of clubs when trump is led to the picker.'};
     const gone=new Set(v.history.flat().concat(t).filter(x=>!x.down||x.c!=="??").map(x=>x.c).concat(v.buried));
