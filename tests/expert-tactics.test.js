@@ -69,3 +69,11 @@ for(const level of [1,2]){
   assert.notEqual(E.choose(v,level,E.random(1),0).c,'QD');
  });
 }
+
+for(const level of [1,2]){
+ test('Maria retains 7D over AS when hearts have not been led, level '+level,()=>{
+  const v=view(['7D','AS'],[{p:0,c:'AC'}],[[{p:0,c:'QC'},{p:1,c:'7H'}]]);
+  v.call='AH';
+  assert.equal(E.choose(v,level,E.random(1),0).c,'AS');
+ });
+}
