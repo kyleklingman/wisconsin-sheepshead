@@ -117,3 +117,10 @@ for(const level of [1,2]){
   assert.equal(E.choose(v,level,E.random(1),0).c,'QD');
  });
 }
+
+for(const level of [1,2]){
+ test('Picker trusts revealed partner QS and saves QC, level '+level,()=>{
+  const v=view(['QC','QD','7D','AD'],[{p:0,c:'QS'}]);v.picker=1;v.shown=0;
+  assert.equal(E.choose(v,level,E.random(1),0).c,'AD');
+ });
+}
