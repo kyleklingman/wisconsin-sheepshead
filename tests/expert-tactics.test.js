@@ -85,3 +85,14 @@ for(const level of [1,2]){
   assert.equal(E.choose(v,level,E.random(1),0).c,'QC');
  });
 }
+
+for(const level of [1,2]){
+ test('Opening defender leads longest fail instead of 9D, level '+level,()=>{
+  const v=view(['9D','AH','9H','7H','KS','8S']);v.picker=2;
+  assert.equal(E.suit(E.choose(v,level,E.random(1),0).c),'H');
+ });
+ test('Picker covers opening 9D and JS with QC, level '+level,()=>{
+  const v=view(['QC','7D','QS','AH','9H','KS'],[{p:4,c:'9D'},{p:0,c:'JS'}]);v.picker=1;
+  assert.equal(E.choose(v,level,E.random(1),0).c,'QC');
+ });
+}
