@@ -163,7 +163,7 @@
       ? t
           .map(
             (x) =>
-              "<div><small>" +
+              '<div data-player="' + x.p + '"><small>' +
               names[x.p] +
               "</small>" +
               (x.down && x.p !== 0 && !(wait && w.p === 0)
