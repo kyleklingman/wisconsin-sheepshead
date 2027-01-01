@@ -557,6 +557,10 @@ const game = (() => {
       if(lower.length)return {c:lower.reduce((high,c)=>rank(c)>rank(high)?c:high),reason:'Draw outstanding high trump before spending the boss queen.'};
       return {c:'QC',reason:'Cash boss trump when no vulnerable lower trump remains.'};
     }
+    if(p===v.picker && t.length && lead(t)==='X' && b>=0 && winner(t).p===b && a.includes('QC')){
+      const losing=a.filter(c=>c!=='QC'&&winner(t.concat({p,c})).p===b);
+      if(losing.length)return {c:best(losing,points),reason:'Trust the revealed partner winning trump; preserve the boss queen.'};
+    }
     if(p===v.picker && t.length && lead(t)==='X' && a.includes('QC')){
       const lower=a.filter(c=>c!=='QC'&&c[0]==='Q'&&winner(t.concat({p,c})).p===p);
       if(lower.length)return {c:lower.reduce((low,c)=>rank(c)<rank(low)?c:low),reason:'Use a lower queen on partner lead and preserve boss trump.'};
