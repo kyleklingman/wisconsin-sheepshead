@@ -324,7 +324,17 @@ main{max-width:1000px;padding:4px 5px 12px}header{margin:0 0 6px;padding:5px;bac
 #center>div{width:100%;max-width:none;align-self:center;padding:2px}#center>div[data-player="1"]{grid-area:3/2}#center>div[data-player="2"]{grid-area:1/2}#center>div[data-player="3"]{grid-area:1/3}#center>div[data-player="4"]{grid-area:3/3}#center>div[data-player="0"]{grid-area:4/2/5/4;max-width:90px;justify-self:center}#center>section{grid-area:2/1/3/5}#center .card{height:clamp(78px,12svh,125px);max-width:110px;margin:auto;font-size:clamp(28px,8vw,48px)}
 #status{grid-area:2/1/3/5;align-self:start;font-weight:700;font-size:18px}#partnership{grid-area:2/1/3/5;align-self:center;margin-top:42px;font-size:18px}#meta{grid-area:2/1/3/5;align-self:end;margin-top:75px}#felt:has(#center>section) #status{margin-top:75px}#felt:has(#center>section) #partnership{margin-top:110px}#felt:has(#center>section) #meta{margin-top:145px}
 #hand{gap:2px;margin:5px 0;align-items:stretch}#hand .card{max-width:150px;height:clamp(115px,19svh,190px);font-size:clamp(30px,9vw,58px);border-radius:5px}#hand.eight{grid-template-columns:repeat(4,minmax(0,1fr))}#hand.eight .card{height:clamp(80px,12svh,120px);font-size:32px;width:100%}main:has(.eight) #felt{min-height:120px;display:block}main:has(.eight) #seats{display:flex}main:has(.eight) #center{display:none}main:has(.eight) #status,main:has(.eight) #partnership,main:has(.eight) #meta{margin:0}#prompt{font-size:19px;margin:6px 0}
-#table-statistics{text-align:center;padding:10px 4px 4px;margin-top:8px;border-top:1px solid #ffffff30}#table-statistics #meta{display:block;margin:0;font-size:13px;color:#c1dbd2}#partnership{margin-top:28px}#felt:has(#center>section) #partnership{margin-top:95px}#current-level{font-size:15px;font-weight:800;color:#fff8e4;white-space:nowrap;padding:4px 6px;border:1px solid #8ca89a;border-radius:6px}</style>
+#table-statistics{text-align:center;padding:10px 4px 4px;margin-top:8px;border-top:1px solid #ffffff30}#table-statistics #meta{display:block;margin:0;font-size:13px;color:#c1dbd2}#partnership{margin-top:28px}#felt:has(#center>section) #partnership{margin-top:95px}#current-level{font-size:15px;font-weight:800;color:#fff8e4;white-space:nowrap;padding:4px 6px;border:1px solid #8ca89a;border-radius:6px}
+/* Each message occupies its own intrinsic-height row; never stack text by offsets. */
+#felt{grid-template-rows:minmax(90px,1fr) auto auto auto minmax(90px,1fr) auto;row-gap:6px}
+#felt #center>section{grid-area:2/1/3/5;min-width:0;width:100%;overflow-wrap:anywhere;text-align:center}
+#felt #status,#felt:has(#center>section) #status{grid-area:3/1/4/5;margin:0;align-self:center;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.4}
+#felt #partnership,#felt:has(#center>section) #partnership{grid-area:4/1/5/5;margin:0;align-self:center;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.4}
+#felt .seat:nth-child(1),#felt #center>div[data-player="1"]{grid-row:5}
+#felt .seat:nth-child(4),#felt #center>div[data-player="4"]{grid-row:5}
+#felt #center>div[data-player="0"]{grid-row:6}
+#felt #center>section *{white-space:normal;overflow-wrap:anywhere}
+</style>
   <main>
     <header>
       <div>
@@ -345,7 +355,7 @@ main{max-width:1000px;padding:4px 5px 12px}header{margin:0 0 6px;padding:5px;bac
     <div id="hand" class="row"></div>
     <div id="prompt" role="status"></div>
     <div class="row" id="actions"></div>
-    <div id="hint"></div><footer id="table-statistics"><small id="meta"></small><small id="build-version" style="display:block;font-size:13px;margin-top:6px;color:#c1dbd2">Version 7600857-38b0635</small></footer>
+    <div id="hint"></div><footer id="table-statistics"><small id="meta"></small><small id="build-version" style="display:block;font-size:13px;margin-top:6px;color:#c1dbd2">Version 7600857-38b0635-ui2</small></footer>
 
     <small id="notice"></small>
   </main>
