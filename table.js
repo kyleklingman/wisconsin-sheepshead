@@ -25,6 +25,10 @@
     };
   } catch {}
   let g, timer;
+  let undoState = null;
+  function checkpoint(){undoState=JSON.stringify(data);}
+  function undo(){if(!undoState)return;clearTimeout(timer);data=JSON.parse(undoState);undoState=null;g=data[data.daily?'challenge':'regular'];run();}
+  $('undo').onclick=undo;
   function save() {
     try {
       localStorage.northwoods2 = JSON.stringify(data);
@@ -34,6 +38,7 @@
     }
   }
   function fresh(dealer = 4, stake = 1) {
+    undoState = null;
     const daily = data.daily,
       seed = daily
         ? Number(day().replaceAll("-", ""))
@@ -87,6 +92,7 @@
     b.disabled = disabled;
     if (gold) b.className = "gold";
     b.onclick = () => {
+      if (!g.turn && !g.pause && !['end','redeal'].includes(g.phase)) checkpoint();
       fn();
       run();
     };
@@ -137,15 +143,15 @@
         const q = i + 1;
         return (
           '<div class="seat ' +
-          (!wait && !end && q === p ? "current" : "") +
+          (!wait && !end && q === p ? "current " : "") + (q===g.picker?"picker ":known()===q?"partner ":"") +
           '"><b>' +
           n +
           "</b><small>" +
           (g.dealer === q ? "D · " : "") +
           (g.picker === q
-            ? "Pick"
+            ? "PICKER"
             : known() === q
-              ? "Mate"
+              ? "PARTNER"
               : g.crack === q
                 ? "Crack"
                 : g.count[q] + " won") +
@@ -190,6 +196,8 @@
       : end
         ? names.map((n, i) => n + " " + signed(g.result.d[i])).join(" · ")
         : contract();
+    $("undo").disabled = !undoState;
+    $("partnership").textContent = g.picker<0?"":g.picker===0?"YOU ARE THE PICKER":known()===0?"YOU ARE THE PARTNER":known()>=0&&known()!==g.picker?"Partner: "+names[known()]:g.call?"Partner not revealed":"Picker playing alone";
     $("meta").textContent =
       (g.date ? "Daily · " : "") +
       (r.jack ? "J♦" : "Called ace") +
@@ -245,6 +253,7 @@
       if (selected) b.classList.add("chosen");
       if (a.length && b.disabled) b.classList.add("blocked");
       b.onclick = () => {
+        checkpoint();
         if (f === "bury")
           g.selected = selected
             ? g.selected.filter((x) => x !== c)
@@ -541,6 +550,7 @@
   }
   const pretty = (s) => s.replace(/\b[ATKQJ789][CSHD]\b/g, face);
   function toggle() {
+    undoState=null;
     data.daily = !data.daily;
     g = data.daily ? data.challenge : data.regular;
     if (!g || (data.daily && g.date !== day())) fresh();
