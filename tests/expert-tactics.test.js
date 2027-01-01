@@ -77,3 +77,11 @@ for(const level of [1,2]){
   assert.equal(E.choose(v,level,E.random(1),0).c,'AS');
  });
 }
+
+for(const level of [1,2]){
+ test('Last-seat defender captures picker QS even without called suit, level '+level,()=>{
+  const v=view(['QC','7D','AS'],[{p:0,c:'QS'},{p:1,c:'JD'},{p:2,c:'TD'},{p:3,c:'8D'}]);
+  v.turn=4;v.call='AH';
+  assert.equal(E.choose(v,level,E.random(1),0).c,'QC');
+ });
+}
