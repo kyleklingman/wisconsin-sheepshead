@@ -544,7 +544,13 @@ const game = (() => {
     if(v.picker<0)return;
     const p=v.turn,t=v.table,h=v.hand;
     if(t.length===4 && p!==v.picker && p!==b && t[0].p===v.picker && t[0].c==='QS' && a.includes('QC'))return {c:'QC',reason:'Capture the picker’s queen of spades in last seat; return fail if available.'};
-    if(h.length===2 && v.call && !v.rules.jack && v.shown<0 &&
+    if(t.length){
+      const counters=a.filter(c=>(c==='AD'||c==='TD')&&winner(t.concat({p,c})).p===p);
+      const lower=a.some(c=>suit(c)==='X'&&rank(c)<rank('TD')&&winner(t.concat({p,c})).p===p);
+      const teammate=winner(t).p===v.picker?p===b:winner(t).p===b?p===v.picker:false;
+      if(lower&&counters.length&&!teammate)return {c:best(counters,points),reason:'Secure a diamond counter instead of winning with a lower diamond.'};
+    }
+    if(t.length && h.length===2 && v.call && !v.rules.jack && v.shown<0 &&
        !v.history.some(trick=>lead(trick)===suit(v.call)) && lead(t)!==suit(v.call) &&
        h.filter(c=>suit(c)==='X').length===1){
       const smear=a.find(c=>suit(c)!=='X'&&points(c)>=10);
