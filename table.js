@@ -198,6 +198,7 @@
         : contract();
     $("undo").disabled = !undoState;
     $("partnership").textContent = g.picker<0?"":g.picker===0?"YOU ARE THE PICKER":known()===0?"YOU ARE THE PARTNER":known()>=0&&known()!==g.picker?"Partner: "+names[known()]:g.call?"Partner not revealed":"Picker playing alone";
+    $("current-level").textContent = levels[r.level];
     $("meta").textContent =
       (g.date ? "Daily · " : "") +
       (r.jack ? "J♦" : "Called ace") +
