@@ -551,6 +551,10 @@ const game = (() => {
       if(smear)return {c:smear,reason:'Schmear now and preserve the last trump for the unplayed called suit.'};
     }
     if(p===v.picker && !t.length && a.includes('QC'))return {c:'QC',reason:'Lead the queen of clubs to establish trump control and locate the other queens.'};
+    if(p===v.picker && t.length && lead(t)==='X' && a.includes('QC') && t[0].p===b && winner(t).p===b){
+      const lower=a.filter(c=>c!=='QC'&&c[0]==='Q'&&winner(t.concat({p,c})).p===p);
+      if(lower.length)return {c:lower.reduce((low,c)=>rank(c)<rank(low)?c:low),reason:'Use a lower queen on partner lead and preserve boss trump.'};
+    }
     if(p===v.picker && t.length && lead(t)==='X' && a.includes('QC'))return {c:'QC',reason:'Take control with the queen of clubs when trump is led to the picker.'};
     const gone=new Set(v.history.flat().concat(t).filter(x=>!x.down||x.c!=="??").map(x=>x.c).concat(v.buried));
     const boss=trump.find(c=>!gone.has(c));
