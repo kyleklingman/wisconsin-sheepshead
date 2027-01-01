@@ -525,14 +525,14 @@ const game = (() => {
   // Defenders return fail, not trump, unless forced or holding solid trump.
   // Solid means every held trump outranks every potentially outstanding enemy trump.
   function defensiveLeads(v,a,b) {
-    if(v.picker<0 || v.table.length || v.turn===v.picker || v.turn===b || !v.history.length)return a;
+    if(v.picker<0 || v.table.length || v.turn===v.picker || v.turn===b )return a;
     const fail=a.filter(c=>suit(c)!=="X");
 
     const gone=new Set(v.history.flat().filter(x=>x.c!=="??").map(x=>x.c).concat(v.buried||[]));
-    const held=v.hand.filter(weight);
+    const held=v.hand.filter(c=>suit(c)==='X');
     const outside=trump.filter(c=>!gone.has(c)&&!v.hand.includes(c));
     const solid=held.length>0 && held.every(c=>outside.every(x=>rank(c)>rank(x)));
-    if(solid)return [held.reduce((low,c)=>rank(c)<rank(low)?c:low)];
+    if(solid){const legalTrump=a.filter(c=>suit(c)==='X');if(legalTrump.length)return [legalTrump.reduce((low,c)=>rank(c)<rank(low)?c:low)];}
     if(!fail.length)return a;
     // Return the longest legal fail suit, counting the entire remaining hand.
     const length=c=>v.hand.filter(x=>suit(x)===suit(c)).length;
