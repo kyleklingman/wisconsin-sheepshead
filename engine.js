@@ -522,6 +522,18 @@ const game = (() => {
     );
   }
   // Boss trump is inferred exclusively from public plays and one's own bury.
+  // Defenders return fail, not trump, unless forced or holding solid trump.
+  // Solid means every held trump outranks every potentially outstanding enemy trump.
+  function defensiveLeads(v,a,b) {
+    if(v.picker<0 || v.table.length || v.turn===v.picker || v.turn===b || !v.history.length)return a;
+    const fail=a.filter(c=>suit(c)!=="X");
+    if(!fail.length)return a;
+    const gone=new Set(v.history.flat().filter(x=>x.c!=="??").map(x=>x.c).concat(v.buried||[]));
+    const held=v.hand.filter(weight);
+    const outside=trump.filter(c=>!gone.has(c)&&!v.hand.includes(c));
+    const solid=held.length>0 && held.every(c=>outside.every(x=>rank(c)>rank(x)));
+    return solid?a:fail;
+  }
   function tactical(v,a,b) {
     if(v.picker<0)return;
     const p=v.turn,t=v.table,h=v.hand;
@@ -552,7 +564,9 @@ const game = (() => {
             : -1;
     const tactic = tactical(v,a,b);
     if(tactic)return tactic;
-    const base = policy(v, h, p, b);
+    const allowed = defensiveLeads(v,a,b);
+    if(allowed.length===1)return {c:allowed[0],reason:'Return fail rather than draw trump for the picker.'};
+    const base = allowed.includes(policy(v,h,p,b)) ? policy(v,h,p,b) : best(allowed,c=>suit(c)===suit(v.call)&&v.shown<0?20: c[0]==='A'?10:-points(c));
     let c = base,
       n = 0,
       values = a.map(() => 0);
@@ -564,7 +578,7 @@ const game = (() => {
         a.forEach((x, j) => (values[j] += rollout(v, s, x)));
       }
       if (n)
-        c = best(a, (x) => values[a.indexOf(x)] / n + (base === x ? 0.065 : 0));
+        c = best(allowed, (x) => values[a.indexOf(x)] / n + (base === x ? 0.065 : 0));
     }
     let reason =
       v.picker < 0
