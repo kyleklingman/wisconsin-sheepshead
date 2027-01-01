@@ -541,6 +541,7 @@ const game = (() => {
   function tactical(v,a,b) {
     if(v.picker<0)return;
     const p=v.turn,t=v.table,h=v.hand;
+    if(p===v.picker && t.length && lead(t)==='X' && a.includes('QC'))return {c:'QC',reason:'Take control with the queen of clubs when trump is led to the picker.'};
     const gone=new Set(v.history.flat().concat(t).filter(x=>!x.down||x.c!=="??").map(x=>x.c).concat(v.buried));
     const boss=trump.find(c=>!gone.has(c));
     if(!t.length && v.history.length>=4 && p!==v.picker && b!==p && v.call && !v.rules.jack && v.shown<0 && !h.some(c=>suit(c)===suit(v.call)) && a.includes(boss))
