@@ -579,8 +579,18 @@ const game = (() => {
     const tactic = tactical(v,a,b);
     if(tactic)return tactic;
     let allowed = defensiveLeads(v,a,b);
-    if(!t.length && p===b && p!==v.picker && a.includes('QD')){
-      const otherTrump=a.filter(c=>suit(c)==='X'&&c!=='QD');
+    if(!t.length && p===v.picker && v.wasUnder && v.shown<0){
+      const tr=allowed.filter(c=>suit(c)==='X');
+      if(tr.length)allowed=tr;
+    }
+    if(!t.length && p===b && p!==v.picker && v.wasUnder && v.shown<0 && v.call && !v.rules.jack){
+      const alternatives=allowed.filter(c=>suit(c)!==suit(v.call));
+      const tr=alternatives.filter(c=>suit(c)==='X');
+      if(tr.length)allowed=tr;
+      else if(alternatives.length)allowed=alternatives;
+    }
+    if(!t.length && p===b && p!==v.picker && allowed.includes('QD')){
+      const otherTrump=allowed.filter(c=>suit(c)==='X'&&c!=='QD');
       if(!otherTrump.length)return {c:'QD',reason:'Lead the lone queen of diamonds to help the picker locate high trump.'};
       allowed=allowed.filter(c=>c!=='QD');
     }
