@@ -521,6 +521,20 @@ const game = (() => {
         : (p === g.picker || s.b === p ? 1 : -1) * result.pp * 0.003)
     );
   }
+  // Boss trump is inferred exclusively from public plays and one's own bury.
+  function tactical(v,a,b) {
+    if(v.picker<0)return;
+    const p=v.turn,t=v.table,h=v.hand;
+    const gone=new Set(v.history.flat().concat(t).filter(x=>!x.down||x.c!=="??").map(x=>x.c).concat(v.buried));
+    const boss=trump.find(c=>!gone.has(c));
+    if(!t.length && v.history.length>=4 && p!==v.picker && b!==p && v.call && !v.rules.jack && v.shown<0 && !h.some(c=>suit(c)===suit(v.call)) && a.includes(boss))
+      return {c:boss,reason:"Lead outstanding boss trump to retain control in the endgame."};
+    if(t.length && p===b && p!==v.picker && winner(t).p===v.picker && suit(t[0].c)==="X"){
+      const top=winner(t).c;
+      const counters=a.filter(c=>points(c)>=10 && winner(t.concat({p,c})).p===v.picker && (!h.some(weight)||c==="AD"||c==="TD"));
+      if(counters.length)return {c:best(counters,points),reason:"Schmear a counter to the picker while the picker controls the trump trick."};
+    }
+  }
   function choose(v, level = 2, r = Math.random, budget = 96) {
     const p = v.turn,
       h = v.hand,
@@ -536,6 +550,8 @@ const game = (() => {
           : v.re !== v.picker
             ? v.re
             : -1;
+    const tactic = tactical(v,a,b);
+    if(tactic)return tactic;
     const base = policy(v, h, p, b);
     let c = base,
       n = 0,
