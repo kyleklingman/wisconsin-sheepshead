@@ -28,3 +28,14 @@ test('Partner must follow trump rather than discard a fail ace',()=>{
  const v=view(['AC','AH','7D'],[{p:0,c:'QS'}]);
  assert.equal(E.choose(v,2,E.random(1),0).c,'7D');
 });
+
+for(const level of [1,2]){
+ test('Defender returns fail rather than weak trump, level '+level,()=>{
+  const v=view(['JD','7D','AH','9S','KC'],[],[[{p:0,c:'8H'},{p:1,c:'TH'},{p:2,c:'9H'},{p:3,c:'KH'},{p:4,c:'7H'}]]);
+  assert.notEqual(E.suit(E.choose(v,level,E.random(1),8).c),'X');
+ });
+ test('Defender with only trump must lead trump, level '+level,()=>{
+  const v=view(['JD','7D'],[],[[{p:1,c:'TH'}]]);
+  assert.equal(E.suit(E.choose(v,level,E.random(1),0).c),'X');
+ });
+}
