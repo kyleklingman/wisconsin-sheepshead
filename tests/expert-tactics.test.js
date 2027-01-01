@@ -1,0 +1,30 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../engine.js');
+function view(hand,table=[],history=[]){
+ return {turn:1,picker:0,call:'AC',shown:-1,re:-1,crack:-1,rules:{},hand,table,history,buried:[],under:'',count:[0,0,0,0,0],taken:[0,0,0,0,0],sizes:[hand.length,hand.length,hand.length,hand.length,hand.length],voids:[[],[],[],[],[]],stake:1};
+}
+for(const level of [1,2]){
+ test('Partner schmears ace of diamonds on picker non-boss trump, level '+level,()=>{
+  const v=view(['AC','AD','TD','7D'],[{p:0,c:'QS'}]);
+  assert.equal(E.choose(v,level,E.random(1),0).c,'AD');
+ });
+ test('Partner schmears ten of diamonds, level '+level,()=>{
+  const v=view(['AC','TD','7D'],[{p:0,c:'QS'}]);
+  assert.equal(E.choose(v,level,E.random(1),0).c,'TD');
+ });
+ test('Trump-void partner schmears fail counter, level '+level,()=>{
+  const v=view(['AC','AH','TS','7H'],[{p:0,c:'QS'}]);
+  assert.equal(E.choose(v,level,E.random(1),0).c,'AH');
+ });
+ test('Defender leads boss trump with two tricks left and called ace hidden, level '+level,()=>{
+  const cards=['QC','QH','QD','JC','JS','JH','JD','AD','TD','KD','9D','8D','7D','TC','KC','9C','8C','7C','AS','TS'];
+  const history=Array.from({length:4},(_,i)=>cards.slice(i*5,i*5+5).map((c,p)=>({p,c})));
+  const v=view(['QS','7H'],[],history);
+  assert.equal(E.choose(v,level,E.random(1),0).c,'QS');
+ });
+}
+test('Partner must follow trump rather than discard a fail ace',()=>{
+ const v=view(['AC','AH','7D'],[{p:0,c:'QS'}]);
+ assert.equal(E.choose(v,2,E.random(1),0).c,'7D');
+});
