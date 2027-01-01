@@ -550,8 +550,14 @@ const game = (() => {
       const smear=a.find(c=>suit(c)!=='X'&&points(c)>=10);
       if(smear)return {c:smear,reason:'Schmear now and preserve the last trump for the unplayed called suit.'};
     }
-    if(p===v.picker && !t.length && a.includes('QC'))return {c:'QC',reason:'Lead the queen of clubs to establish trump control and locate the other queens.'};
-    if(p===v.picker && t.length && lead(t)==='X' && a.includes('QC') && t[0].p===b && winner(t).p===b){
+    if(p===v.picker && !t.length && a.includes('QC')){
+      const gone=new Set(v.history.flat().map(x=>x.c).concat(v.buried||[]));
+      const outside=trump.filter(c=>!gone.has(c)&&!h.includes(c));
+      const lower=a.filter(c=>suit(c)==='X'&&c!=='QC'&&outside.some(x=>rank(x)>rank(c)));
+      if(lower.length)return {c:lower.reduce((high,c)=>rank(c)>rank(high)?c:high),reason:'Draw outstanding high trump before spending the boss queen.'};
+      return {c:'QC',reason:'Cash boss trump when no vulnerable lower trump remains.'};
+    }
+    if(p===v.picker && t.length && lead(t)==='X' && a.includes('QC')){
       const lower=a.filter(c=>c!=='QC'&&c[0]==='Q'&&winner(t.concat({p,c})).p===p);
       if(lower.length)return {c:lower.reduce((low,c)=>rank(c)<rank(low)?c:low),reason:'Use a lower queen on partner lead and preserve boss trump.'};
     }
