@@ -54,3 +54,18 @@ for(const level of [1,2]){
   assert.equal(E.choose(v,level,E.random(1),8).c,'QC');
  });
 }
+
+for(const level of [1,2]){
+ test('Picker leads queen of clubs to locate high trump, level '+level,()=>{
+  const v=view(['QC','QS','7D','KC']);v.picker=1;
+  assert.equal(E.choose(v,level,E.random(1),0).c,'QC');
+ });
+ test('Partner leads lone queen of diamonds, level '+level,()=>{
+  const v=view(['AC','QD','7H','KS']);
+  assert.equal(E.choose(v,level,E.random(1),0).c,'QD');
+ });
+ test('Partner does not lead queen of diamonds with other trump available, level '+level,()=>{
+  const v=view(['AC','QD','7D','KS']);
+  assert.notEqual(E.choose(v,level,E.random(1),0).c,'QD');
+ });
+}
