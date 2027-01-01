@@ -39,3 +39,10 @@ for(const level of [1,2]){
   assert.equal(E.suit(E.choose(v,level,E.random(1),0).c),'X');
  });
 }
+
+for(const level of [1,2]){
+ test('Defender returns longest fail suit after taking a trick, level '+level,()=>{
+  const v=view(['JD','AH','9H','7H','KC'],[],[[{p:0,c:'8S'},{p:1,c:'AS'},{p:2,c:'9S'},{p:3,c:'KS'},{p:4,c:'7S'}]]);
+  assert.equal(E.suit(E.choose(v,level,E.random(1),8).c),'H');
+ });
+}
