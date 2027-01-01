@@ -110,3 +110,10 @@ for(const level of [1,2]){
   assert.equal(E.choose(v,level,E.random(1),0).c,'TH');
  });
 }
+
+for(const level of [1,2]){
+ test('Picker preserves QC on known partner trump lead, level '+level,()=>{
+  const v=view(['QC','QD','7D','KS'],[{p:0,c:'JD'}]);v.picker=1;v.shown=0;
+  assert.equal(E.choose(v,level,E.random(1),0).c,'QD');
+ });
+}
