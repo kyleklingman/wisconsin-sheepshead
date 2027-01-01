@@ -579,7 +579,7 @@ const game = (() => {
     const tactic = tactical(v,a,b);
     if(tactic)return tactic;
     let allowed = defensiveLeads(v,a,b);
-    if(!t.length && p===v.picker && v.wasUnder && v.shown<0){
+    if(!t.length && p===v.picker){
       const tr=allowed.filter(c=>suit(c)==='X');
       if(tr.length)allowed=tr;
     }
