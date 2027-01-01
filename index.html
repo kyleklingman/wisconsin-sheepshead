@@ -315,6 +315,15 @@
       }
     }
   #partnership{font-size:19px;font-weight:800;color:#ffe1a0;text-align:center;padding:5px 0}.seat.partner{background:#ffe1a0;color:#102e25}.seat.partner small{color:#102e25}.seat.picker{outline:2px solid #ffcf71}#undo{background:#ffda8d;color:#192921}#undo:disabled{opacity:.4} @media(max-width:600px){main{padding:4px 3px 12px}header{margin:2px 2px 5px}header .label{display:none}#felt{padding:8px 3px;border-radius:16px}#center{min-height:clamp(105px,18svh,170px)}#hand{gap:2px;margin:7px 0}#hand .card{font-size:clamp(28px,8.5vw,48px);height:clamp(100px,17svh,155px)}#hand.eight .card{height:95px}#prompt{margin:5px 0}nav{margin-top:7px}.seat small{font-size:14px;font-weight:700}#actions button{min-height:48px;font-size:18px}}
+
+body{background:radial-gradient(ellipse at 50% 30%,#286c49,#154c35 85%);min-height:100svh}
+main{max-width:1000px;padding:4px 5px 12px}header{margin:0 0 6px;padding:5px;background:#102b25;border-radius:8px}header .label{display:none}
+.header-tools{display:flex;align-items:center;gap:6px}#menu{position:relative;z-index:10}#menu summary{list-style:none;cursor:pointer;font-size:29px;line-height:1;padding:10px 13px;border:1px solid #56726b;border-radius:10px;color:#fff8e4}#menu summary::-webkit-details-marker{display:none}#menu nav{position:absolute;right:0;top:100%;width:210px;display:flex;flex-direction:column;align-items:stretch;background:#102b25;padding:8px;border:1px solid #8ca89a;border-radius:12px;box-shadow:0 8px 20px #0008;margin-top:5px}#menu:not([open]) nav{display:none}#menu nav button{text-align:left;font-size:18px;min-height:48px;padding:10px}#menu nav button:disabled{opacity:.45}
+#felt{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows: minmax(90px,1fr) auto minmax(90px,1fr) auto;min-height:clamp(300px,48svh,480px);padding:6px 3px;background:transparent;border:0;box-shadow:none}
+#seats,#center{display:contents}.seat{align-self:center;z-index:1;background:#103b2d99;padding:6px 1px;font-size:clamp(15px,4vw,23px)}.seat small{font-size:clamp(11px,3vw,16px)}.seat::before{content:'●';display:block;font-size:28px;color:#d4e7cb;line-height:1}.seat:nth-child(1){grid-area:3/1}.seat:nth-child(2){grid-area:1/1}.seat:nth-child(3){grid-area:1/4}.seat:nth-child(4){grid-area:3/4}
+#center>div{width:100%;max-width:none;align-self:center;padding:2px}#center>div[data-player="1"]{grid-area:3/2}#center>div[data-player="2"]{grid-area:1/2}#center>div[data-player="3"]{grid-area:1/3}#center>div[data-player="4"]{grid-area:3/3}#center>div[data-player="0"]{grid-area:4/2/5/4;max-width:90px;justify-self:center}#center>section{grid-area:2/1/3/5}#center .card{height:clamp(78px,12svh,125px);max-width:110px;margin:auto;font-size:clamp(28px,8vw,48px)}
+#status{grid-area:2/1/3/5;align-self:start;font-weight:700;font-size:18px}#partnership{grid-area:2/1/3/5;align-self:center;margin-top:42px;font-size:18px}#meta{grid-area:2/1/3/5;align-self:end;margin-top:75px}#felt:has(#center>section) #status{margin-top:75px}#felt:has(#center>section) #partnership{margin-top:110px}#felt:has(#center>section) #meta{margin-top:145px}
+#hand{gap:2px;margin:5px 0;align-items:stretch}#hand .card{max-width:150px;height:clamp(115px,19svh,190px);font-size:clamp(30px,9vw,58px);border-radius:5px}#hand.eight{grid-template-columns:repeat(4,minmax(0,1fr))}#hand.eight .card{height:clamp(80px,12svh,120px);font-size:32px;width:100%}main:has(.eight) #felt{min-height:120px;display:block}main:has(.eight) #seats{display:flex}main:has(.eight) #center{display:none}main:has(.eight) #status,main:has(.eight) #partnership,main:has(.eight) #meta{margin:0}#prompt{font-size:19px;margin:6px 0}
 </style>
   <main>
     <header>
@@ -322,7 +331,7 @@
         <div class="label">♣ Wisconsin &nbsp; / &nbsp; Northwoods</div>
         <h1>Sheepshead</h1>
       </div>
-      <div><button id="undo" disabled>Undo</button> <button id="settings">Rules</button></div>
+      <div class="header-tools"><button id="undo" disabled>Undo</button><details id="menu"><summary aria-label="Open game menu">☰</summary><nav aria-label="Game menu"><button id="daily">Daily Challenge</button><button id="history">Tricks</button><button id="coach">Coach</button><button id="stats">Stats</button><button id="settings">Table Rules</button></nav></details></div>
     </header>
     <section id="felt">
       <div id="seats" class="row"></div>
@@ -337,10 +346,7 @@
     <div id="prompt" role="status"></div>
     <div class="row" id="actions"></div>
     <div id="hint"></div>
-    <nav>
-      <button id="coach">Coach</button><button id="history">Tricks</button
-      ><button id="stats">Stats</button><button id="daily">Daily</button>
-    </nav>
+
     <small id="notice"></small>
   </main>
   <dialog id="panel">
@@ -352,4 +358,4 @@
   </dialog>
   <script src="engine.js"></script>
   <script src="table.js"></script>
-</html>
+<script>document.getElementById('menu').addEventListener('click',e=>{if(e.target.closest('button'))document.getElementById('menu').open=false});document.addEventListener('click',e=>{const m=document.getElementById('menu');if(!m.contains(e.target))m.open=false});</script></html>
