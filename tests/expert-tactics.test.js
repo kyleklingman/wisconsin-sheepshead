@@ -96,3 +96,10 @@ for(const level of [1,2]){
   assert.equal(E.choose(v,level,E.random(1),0).c,'QC');
  });
 }
+
+for(const level of [1,2]){
+ test('Defender leads called hearts over solid trump or longer fail, level '+level,()=>{
+  const v=view(['QC','QS','7H','AS','KS','9S']);v.call='AH';
+  assert.equal(E.choose(v,level,E.random(1),0).c,'7H');
+ });
+}
