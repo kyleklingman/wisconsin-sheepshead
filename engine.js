@@ -526,7 +526,7 @@ const game = (() => {
   // Solid means every held trump outranks every potentially outstanding enemy trump.
   function defensiveLeads(v,a,b) {
     if(v.picker<0 || v.table.length || v.turn===v.picker || v.turn===b )return a;
-    if(v.call && !v.rules.jack){const called=a.filter(c=>suit(c)===suit(v.call));if(called.length)return called;}
+    if(v.call && !v.rules.jack){const called=a.filter(c=>suit(c)===suit(v.call));if(called.length)return [called.reduce((high,c)=>points(c)>points(high)?c:high)];}
     const fail=a.filter(c=>suit(c)!=="X");
 
     const gone=new Set(v.history.flat().filter(x=>x.c!=="??").map(x=>x.c).concat(v.buried||[]));
