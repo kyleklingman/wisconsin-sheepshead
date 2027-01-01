@@ -46,3 +46,11 @@ for(const level of [1,2]){
   assert.equal(E.suit(E.choose(v,level,E.random(1),8).c),'H');
  });
 }
+
+for(const level of [1,2]){
+ test('Picker plays queen of clubs when trump is led, level '+level,()=>{
+  const v=view(['QC','QS','7D','KC'],[{p:0,c:'JD'}]);
+  v.picker=1;v.buried=['8H','9H'];
+  assert.equal(E.choose(v,level,E.random(1),8).c,'QC');
+ });
+}
