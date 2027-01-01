@@ -532,7 +532,11 @@ const game = (() => {
     const held=v.hand.filter(weight);
     const outside=trump.filter(c=>!gone.has(c)&&!v.hand.includes(c));
     const solid=held.length>0 && held.every(c=>outside.every(x=>rank(c)>rank(x)));
-    return solid?a:fail;
+    if(solid)return a;
+    // Return the longest legal fail suit, counting the entire remaining hand.
+    const length=c=>v.hand.filter(x=>suit(x)===suit(c)).length;
+    const longest=Math.max(...fail.map(length));
+    return fail.filter(c=>length(c)===longest);
   }
   function tactical(v,a,b) {
     if(v.picker<0)return;
