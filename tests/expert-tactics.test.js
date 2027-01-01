@@ -103,3 +103,10 @@ for(const level of [1,2]){
   assert.equal(E.choose(v,level,E.random(1),0).c,'7H');
  });
 }
+
+for(const level of [1,2]){
+ test('Defender leads highest counter of called suit, level '+level,()=>{
+  const v=view(['QC','TH','KH','7H','AS']);v.call='AH';
+  assert.equal(E.choose(v,level,E.random(1),0).c,'TH');
+ });
+}
