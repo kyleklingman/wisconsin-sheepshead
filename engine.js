@@ -541,6 +541,7 @@ const game = (() => {
   function tactical(v,a,b) {
     if(v.picker<0)return;
     const p=v.turn,t=v.table,h=v.hand;
+    if(p===v.picker && !t.length && a.includes('QC'))return {c:'QC',reason:'Lead the queen of clubs to establish trump control and locate the other queens.'};
     if(p===v.picker && t.length && lead(t)==='X' && a.includes('QC'))return {c:'QC',reason:'Take control with the queen of clubs when trump is led to the picker.'};
     const gone=new Set(v.history.flat().concat(t).filter(x=>!x.down||x.c!=="??").map(x=>x.c).concat(v.buried));
     const boss=trump.find(c=>!gone.has(c));
@@ -569,7 +570,12 @@ const game = (() => {
             : -1;
     const tactic = tactical(v,a,b);
     if(tactic)return tactic;
-    const allowed = defensiveLeads(v,a,b);
+    let allowed = defensiveLeads(v,a,b);
+    if(!t.length && p===b && p!==v.picker && a.includes('QD')){
+      const otherTrump=a.filter(c=>suit(c)==='X'&&c!=='QD');
+      if(!otherTrump.length)return {c:'QD',reason:'Lead the lone queen of diamonds to help the picker locate high trump.'};
+      allowed=allowed.filter(c=>c!=='QD');
+    }
     if(allowed.length===1)return {c:allowed[0],reason:'Return fail rather than draw trump for the picker.'};
     const base = allowed.includes(policy(v,h,p,b)) ? policy(v,h,p,b) : best(allowed,c=>suit(c)===suit(v.call)&&v.shown<0?20: c[0]==='A'?10:-points(c));
     let c = base,
