@@ -1,0 +1,21 @@
+name: AI self-play audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - tests/self-play-audit.js
+      - .github/workflows/self-play-audit.yml
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/self-play-audit.js 2000 8 > self-play-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: self-play-report
+          path: self-play-report.json
