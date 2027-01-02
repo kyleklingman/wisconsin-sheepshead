@@ -41,24 +41,24 @@ for(const level of [1,2]){
 }
 
 for(const level of [1,2]){
- test('Defender returns longest fail suit after taking a trick, level '+level,()=>{
+ test('Defender prioritizes called suit over longest fail, level '+level,()=>{
   const v=view(['JD','AH','9H','7H','KC'],[],[[{p:0,c:'8S'},{p:1,c:'AS'},{p:2,c:'9S'},{p:3,c:'KS'},{p:4,c:'7S'}]]);
-  assert.equal(E.suit(E.choose(v,level,E.random(1),8).c),'H');
+  assert.equal(E.suit(E.choose(v,level,E.random(1),8).c),'C');
  });
 }
 
 for(const level of [1,2]){
- test('Picker plays queen of clubs when trump is led, level '+level,()=>{
+ test('Picker wins with lower queen when possible, level '+level,()=>{
   const v=view(['QC','QS','7D','KC'],[{p:0,c:'JD'}]);
   v.picker=1;v.buried=['8H','9H'];
-  assert.equal(E.choose(v,level,E.random(1),8).c,'QC');
+  assert.equal(E.choose(v,level,E.random(1),8).c,'QS');
  });
 }
 
 for(const level of [1,2]){
- test('Picker leads queen of clubs to locate high trump, level '+level,()=>{
+ test('Picker draws outstanding trump before cashing boss, level '+level,()=>{
   const v=view(['QC','QS','7D','KC']);v.picker=1;
-  assert.equal(E.choose(v,level,E.random(1),0).c,'QC');
+  assert.equal(E.choose(v,level,E.random(1),0).c,'7D');
  });
  test('Partner leads lone queen of diamonds, level '+level,()=>{
   const v=view(['AC','QD','7H','KS']);
@@ -91,9 +91,9 @@ for(const level of [1,2]){
   const v=view(['9D','AH','9H','7H','KS','8S']);v.picker=2;
   assert.equal(E.suit(E.choose(v,level,E.random(1),0).c),'H');
  });
- test('Picker covers opening 9D and JS with QC, level '+level,()=>{
+ test('Picker covers opening 9D and JS with QS, level '+level,()=>{
   const v=view(['QC','7D','QS','AH','9H','KS'],[{p:4,c:'9D'},{p:0,c:'JS'}]);v.picker=1;
-  assert.equal(E.choose(v,level,E.random(1),0).c,'QC');
+  assert.equal(E.choose(v,level,E.random(1),0).c,'QS');
  });
 }
 
@@ -112,9 +112,9 @@ for(const level of [1,2]){
 }
 
 for(const level of [1,2]){
- test('Picker preserves QC on known partner trump lead, level '+level,()=>{
+ test('Picker avoids overtaking known partner trump lead, level '+level,()=>{
   const v=view(['QC','QD','7D','KS'],[{p:0,c:'JD'}]);v.picker=1;v.shown=0;
-  assert.equal(E.choose(v,level,E.random(1),0).c,'QD');
+  assert.equal(E.choose(v,level,E.random(1),0).c,'7D');
  });
 }
 
@@ -122,5 +122,16 @@ for(const level of [1,2]){
  test('Picker trusts revealed partner QS and saves QC, level '+level,()=>{
   const v=view(['QC','QD','7D','AD'],[{p:0,c:'QS'}]);v.picker=1;v.shown=0;
   assert.equal(E.choose(v,level,E.random(1),0).c,'AD');
+ });
+}
+
+for(const level of [1,2]){
+ test('Win with diamond ace over lower diamond, level '+level,()=>{
+ const v=view(['AD','TD','KD','9D'],[{p:0,c:'7D'}]);
+ assert.equal(E.choose(v,level,E.random(1),0).c,'AD');
+ });
+ test('Win with diamond ten over lower diamond, level '+level,()=>{
+ const v=view(['TD','KD','9D'],[{p:0,c:'7D'}]);
+ assert.equal(E.choose(v,level,E.random(1),0).c,'TD');
  });
 }
