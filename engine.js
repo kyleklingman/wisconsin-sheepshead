@@ -511,7 +511,9 @@ const game = (() => {
       }
       const q = g.turn,
         h = hands[q];
-      put(g, h, policy(g, h, q, s.b));
+      // Simulated opponents also use only their own information and current tactics.
+      const simulatedView = view({...g,hands});
+      put(g, h, choose(simulatedView,1).c);
     }
     const result = score(g);
     return (
@@ -657,7 +659,20 @@ const game = (() => {
         " (estimated score, before stake, with a small card-point tie break).";
     return { c, reason, n };
   }
+  // Independent counterfactual audit: identical sampled deals for every legal action.
+  function audit(v, selected, r=Math.random, budget=64){
+    const a=legal(v,v.hand,v.turn);
+    if(!a.includes(selected))throw Error("Illegal audited move");
+    const totals=a.map(()=>0);let n=0;
+    for(let i=0;i<budget;i++){
+      const s=sample(v,r);if(!s)continue;
+      a.forEach((c,j)=>totals[j]+=rollout(v,s,c));n++;
+    }
+    const alternatives=a.map((c,j)=>({c,score:n?totals[j]/n:null})).sort((x,y)=>y.score-x.score);
+    return {selected,n,alternatives,regret:n?alternatives[0].score-alternatives.find(x=>x.c===selected).score:null};
+  }
   return {
+    audit,
     deal,
     random,
     bid,
