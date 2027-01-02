@@ -146,3 +146,10 @@ for(const level of [1,2]){
  assert.equal(E.choose(v,level,E.random(1),0).c,'QC');
  });
 }
+
+for(const level of [1,2]){
+ test('Picker captures valuable fail trick with four trump, level '+level,()=>{
+ const v=view(['QC','JS','8D','7D'],[{p:0,c:'KH'},{p:2,c:'AH'},{p:3,c:'JH'}]);v.turn=4;v.picker=4;v.shown=0;
+ assert.equal(E.choose(v,level,E.random(1),0).c,'JS');
+ });
+}
