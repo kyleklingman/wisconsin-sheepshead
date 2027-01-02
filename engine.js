@@ -535,6 +535,9 @@ const game = (() => {
     const solid=held.length>0 && held.every(c=>outside.every(x=>rank(c)>rank(x)));
     if(solid){const legalTrump=a.filter(c=>suit(c)==='X');if(legalTrump.length)return [legalTrump.reduce((low,c)=>rank(c)<rank(low)?c:low)];}
     if(!fail.length)return a;
+    // Continue the defender's most recent fail lead rather than open a fresh suit.
+    const previous=[...v.history].reverse().find(trick=>trick[0]?.p===v.turn && lead(trick)!=='X');
+    if(previous){const repeat=fail.filter(c=>suit(c)===lead(previous));if(repeat.length)return repeat;}
     // Return the longest legal fail suit, counting the entire remaining hand.
     const length=c=>v.hand.filter(x=>suit(x)===suit(c)).length;
     const longest=Math.max(...fail.map(length));
