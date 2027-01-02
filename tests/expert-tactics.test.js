@@ -160,3 +160,10 @@ for(const level of [1,2]){
  assert.equal(E.choose(v,level,E.random(1),0).c,'7D');
  });
 }
+
+for(const level of [1,2]){
+ test('Defender repeats own spade lead rather than opening hearts, level '+level,()=>{
+ const v=view(['QC','7D','KS','AH','KH'],[],[[{p:1,c:'7S'},{p:2,c:'AS'},{p:3,c:'8S'},{p:4,c:'9S'},{p:0,c:'TS'}]]);
+ assert.equal(E.choose(v,level,E.random(1),0).c,'KS');
+ });
+}
