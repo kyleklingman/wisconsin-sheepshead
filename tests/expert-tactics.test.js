@@ -56,9 +56,9 @@ for(const level of [1,2]){
 }
 
 for(const level of [1,2]){
- test('Picker draws outstanding trump before cashing boss, level '+level,()=>{
+ test('Picker leads QC whenever holding lead, level '+level,()=>{
   const v=view(['QC','QS','7D','KC']);v.picker=1;
-  assert.equal(E.choose(v,level,E.random(1),0).c,'7D');
+  assert.equal(E.choose(v,level,E.random(1),0).c,'QC');
  });
  test('Partner leads lone queen of diamonds, level '+level,()=>{
   const v=view(['AC','QD','7H','KS']);
