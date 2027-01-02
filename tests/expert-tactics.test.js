@@ -135,3 +135,14 @@ for(const level of [1,2]){
  assert.equal(E.choose(v,level,E.random(1),0).c,'TD');
  });
 }
+
+for(const level of [1,2]){
+ test('Partner takes picker low trump with QS when holding both black queens, level '+level,()=>{
+ const v=view(['AC','QC','QS','TD'],[{p:0,c:'7D'}]);
+ assert.equal(E.choose(v,level,E.random(1),0).c,'QS');
+ });
+ test('Partner returns QC after winning picker lead with QS, level '+level,()=>{
+ const v=view(['AC','QC','TD'],[],[[{p:0,c:'7D'},{p:1,c:'QS'},{p:2,c:'8D'},{p:3,c:'9D'},{p:4,c:'JD'}]]);
+ assert.equal(E.choose(v,level,E.random(1),0).c,'QC');
+ });
+}
