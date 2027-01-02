@@ -556,13 +556,7 @@ const game = (() => {
       const smear=a.find(c=>suit(c)!=='X'&&points(c)>=10);
       if(smear)return {c:smear,reason:'Schmear now and preserve the last trump for the unplayed called suit.'};
     }
-    if(p===v.picker && !t.length && a.includes('QC')){
-      const gone=new Set(v.history.flat().map(x=>x.c).concat(v.buried||[]));
-      const outside=trump.filter(c=>!gone.has(c)&&!h.includes(c));
-      const lower=a.filter(c=>suit(c)==='X'&&c!=='QC'&&outside.some(x=>rank(x)>rank(c)));
-      if(lower.length)return {c:lower.reduce((high,c)=>rank(c)>rank(high)?c:high),reason:'Draw outstanding high trump before spending the boss queen.'};
-      return {c:'QC',reason:'Cash boss trump when no vulnerable lower trump remains.'};
-    }
+    if(p===v.picker && !t.length && a.includes('QC'))return {c:'QC',reason:'Picker leads queen of clubs when holding the lead.'};
     if(p===v.picker && t.length && lead(t)==='X' && b>=0 && winner(t).p===b && a.includes('QC')){
       const losing=a.filter(c=>c!=='QC'&&winner(t.concat({p,c})).p===b);
       if(losing.length)return {c:best(losing,points),reason:'Trust the revealed partner winning trump; preserve the boss queen.'};
