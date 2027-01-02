@@ -544,6 +544,8 @@ const game = (() => {
     if(v.picker<0)return;
     const p=v.turn,t=v.table,h=v.hand;
     if(t.length===4 && p!==v.picker && p!==b && t[0].p===v.picker && t[0].c==='QS' && a.includes('QC'))return {c:'QC',reason:'Capture the picker’s queen of spades in last seat; return fail if available.'};
+    if(p===b && p!==v.picker && h.includes('QC') && h.includes('QS') && t.length && lead(t)==='X' && t[0].p===v.picker && a.includes('QS') && winner(t.concat({p,c:'QS'})).p===p)return {c:'QS',reason:'Take control with the lower black queen and retain the boss queen.'};
+    if(p===b && p!==v.picker && !t.length && a.includes('QC') && v.history.length && v.history[v.history.length-1].some(x=>x.p===p&&x.c==='QS') && v.history[v.history.length-1][0].p===v.picker)return {c:'QC',reason:'Return the boss queen after capturing the picker lead with the queen of spades.'};
     if(t.length){
       const counters=a.filter(c=>(c==='AD'||c==='TD')&&winner(t.concat({p,c})).p===p);
       const lower=a.some(c=>suit(c)==='X'&&rank(c)<rank('TD')&&winner(t.concat({p,c})).p===p);
