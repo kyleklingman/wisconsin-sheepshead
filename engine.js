@@ -546,6 +546,10 @@ const game = (() => {
     if(t.length===4 && p!==v.picker && p!==b && t[0].p===v.picker && t[0].c==='QS' && a.includes('QC'))return {c:'QC',reason:'Capture the picker’s queen of spades in last seat; return fail if available.'};
     if(p===b && p!==v.picker && h.includes('QC') && h.includes('QS') && t.length && lead(t)==='X' && t[0].p===v.picker && a.includes('QS') && winner(t.concat({p,c:'QS'})).p===p)return {c:'QS',reason:'Take control with the lower black queen and retain the boss queen.'};
     if(p===b && p!==v.picker && !t.length && a.includes('QC') && v.history.length && v.history[v.history.length-1].some(x=>x.p===p&&x.c==='QS') && v.history[v.history.length-1][0].p===v.picker)return {c:'QC',reason:'Return the boss queen after capturing the picker lead with the queen of spades.'};
+    if(p===v.picker && t.length && lead(t)!=='X' && winner(t).p!==b && a.some(c=>suit(c)!=='X'&&points(c)>=10)){
+      const winning=a.filter(c=>suit(c)==='X'&&winner(t.concat({p,c})).p===p);
+      if(winning.length)return {c:winning.reduce((low,c)=>rank(c)<rank(low)?c:low),reason:'Trump opposing fail rather than donate a fail counter.'};
+    }
     if(p===v.picker && t.length && lead(t)!=='X' && t.reduce((sum,x)=>sum+points(x.c),0)>=15 && h.filter(c=>suit(c)==='X').length>=4 && winner(t).p!==b){
       const winning=a.filter(c=>suit(c)==='X'&&winner(t.concat({p,c})).p===p);
       if(winning.length)return {c:winning.reduce((low,c)=>rank(c)<rank(low)?c:low),reason:'Capture a valuable opposing fail trick with sufficient remaining trump.'};
