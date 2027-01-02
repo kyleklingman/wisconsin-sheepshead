@@ -153,3 +153,10 @@ for(const level of [1,2]){
  assert.equal(E.choose(v,level,E.random(1),0).c,'JS');
  });
 }
+
+for(const level of [1,2]){
+ test('Picker trumps opposing spade instead of discarding club ace, level '+level,()=>{
+ const v=view(['AC','JD','7D','KH'],[{p:0,c:'7S'}]);v.picker=1;v.call='AH';
+ assert.equal(E.choose(v,level,E.random(1),0).c,'7D');
+ });
+}
